@@ -1,0 +1,45 @@
+name: Add contacts
+on:
+  push:
+    paths: [".github/workflows/contacts.yml"]
+permissions:
+  contents: write
+  pages: write
+jobs:
+  contacts:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - shell: python
+        run: |
+          css = """
+          .c{margin:44px auto 0;padding-top:28px;border-top:1px solid #4a3c18;max-width:560px}
+          h2{font-size:1.25rem;font-weight:400;color:#f4c659;margin:0 0 20px}
+          .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:22px 20px}
+          .g b{display:block;font-size:1.0625rem}
+          .g span{display:block;font-size:.9375rem;color:#c9b98f;margin:3px 0 5px}
+          .c a{display:inline-block;margin:0;padding:4px 0;background:none;color:#f4c659;font-size:1rem;font-weight:400;text-decoration:underline;text-underline-offset:3px}
+          .c a:hover{background:none;color:#ffdc85}
+          .c>p{margin-top:24px}
+          </style>"""
+          people = [
+              ("Keshav Prabhu S K", "Secretary-General", "73387 07136"),
+              ("Saatvika Manimaran", "Director-General", "89250 18200"),
+              ("Noorul Hatim", "Charg&eacute; d'Affaires", "97453 56006"),
+              ("Gokul SV", "USG, Delegate Affairs", "98843 00822"),
+          ]
+          cards = "".join(f'<div><b>{n}</b><span>{r}</span><a href="tel:+91{p.replace(" ", "")}">+91 {p}</a></div>\n' for n, r, p in people)
+          block = f'<section class="c">\n<h2>Contact us</h2>\n<div class="g">\n{cards}</div>\n<p><a href="mailto:iitmmunsoc@gmail.com">iitmmunsoc@gmail.com</a></p>\n</section>\n</main>'
+          for f in ("index.html", "delegation/index.html"):
+              s = open(f).read()
+              if 'class="c"' not in s:
+                  s = s.replace("\n</style>", css, 1).replace("</main>", block, 1)
+                  open(f, "w").write(s)
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Add contacts"
+          git push
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
