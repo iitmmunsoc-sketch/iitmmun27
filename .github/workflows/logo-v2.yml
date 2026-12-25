@@ -1,0 +1,25 @@
+name: Update logo
+on:
+  push:
+    paths: [".github/workflows/logo-v2.yml"]
+permissions:
+  contents: write
+  pages: write
+jobs:
+  logo:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          curl -fsSL -o logo-v2.jpg "https://drive.google.com/uc?export=download&id=1L59N_wPmthehHcxTHtTbvAwyZS2qOsjN"
+          echo "3f195b4b5b15514b86fb6a6aaff1825fe4319f11d06c67fcd243c483d3b14248  logo-v2.jpg" | sha256sum -c -
+          cp logo-v2.jpg preview.jpg
+          sed -i 's/preview\.jpg/logo-v2.jpg/g' index.html
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add logo-v2.jpg preview.jpg index.html
+          git commit -m "Use updated logo"
+          git push
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
