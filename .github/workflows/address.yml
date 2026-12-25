@@ -1,0 +1,22 @@
+name: Update site address
+on:
+  push:
+    paths: [".github/workflows/address.yml"]
+permissions:
+  contents: write
+  pages: write
+jobs:
+  address:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sed -i 's|https://iitmmunsoc-sketch.github.io/iitmmun27/|https://iitmmun.github.io/|g' index.html delegation/index.html
+          if grep -q "iitmmunsoc-sketch" index.html delegation/index.html; then exit 1; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Update site address"
+          git push
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
