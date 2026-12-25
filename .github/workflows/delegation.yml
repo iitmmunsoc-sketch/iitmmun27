@@ -1,0 +1,29 @@
+name: Add delegation option
+on:
+  push:
+    paths: [".github/workflows/delegation.yml"]
+permissions:
+  contents: write
+jobs:
+  page:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - shell: python
+        run: |
+          import re
+          s=open('index.html').read()
+          s=s.replace("""<h1>Delegate Registration</h1>""","<h1>Registration</h1>")
+          s=re.sub(r"<br>Registration fee: &#8377;2100</p>\n<a .*?</small>","""</p>
+          <a href="https://forms.gle/rPCqAYjGj1uCywPz9">Register as a delegate</a>
+          <small>For individual delegates. Fee: &#8377;2100. You will need to sign in to a Google account to upload your payment screenshot.</small>
+          <a class="alt" href="https://forms.gle/dANBKDh6PYQ71eP2A">Register a delegation</a>
+          <small>For schools and colleges. To be filled by the Head Delegate only.</small>""",s,flags=re.S)
+          s=s.replace("a:hover{background:#ffdc85}","a:hover{background:#ffdc85}\na.alt{background:#000;color:#f4c659;box-shadow:inset 0 0 0 2px #f4c659}\na.alt:hover{background:#2a2008}")
+          open('index.html','w').write(s)
+      - run: |
+          grep -q dANBKDh6PYQ71eP2A index.html
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Add delegation registration button"
+          git push
