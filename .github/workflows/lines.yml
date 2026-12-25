@@ -1,0 +1,31 @@
+name: Tidy line breaks
+on:
+  push:
+    paths: [".github/workflows/lines.yml"]
+permissions:
+  contents: write
+  pages: write
+jobs:
+  lines:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - shell: python
+        run: |
+          for p in ("index.html", "delegation/index.html"):
+              s = open(p).read()
+              s = s.replace("For individual delegates. Fee: &#8377;2100. You will need to sign in to a Google account to upload your payment screenshot.", "For individual delegates<br>Fee: &#8377;2100<br>Google sign-in needed for payment upload")
+              s = s.replace("For schools and colleges. Fee: &#8377;2100 per delegate. To be filled by the Head Delegate only.", "For schools and colleges<br>Fee: &#8377;2100 per delegate<br>To be filled by the Head Delegate only")
+              s = s.replace("<br>Open to school (age 11+) and college students", "<br>Open to school students (age 11+)<br>and college students")
+              s = s.replace("<br>For school (age 11+) and college delegations", "<br>For school delegations (age 11+)<br>and college delegations")
+              s = s.replace("<small>To be filled by the Head Delegate only.</small>", "<small>To be filled by the Head Delegate only</small>")
+              assert "(age 11+)<br>and" in s
+              open(p, "w").write(s)
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Tidy line breaks on phones"
+          git push
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
