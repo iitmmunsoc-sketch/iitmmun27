@@ -1,0 +1,24 @@
+name: Add delegation fee
+on:
+  push:
+    paths: [".github/workflows/fee.yml"]
+permissions:
+  contents: write
+  pages: write
+jobs:
+  fee:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sed -i 's|For schools and colleges\. To be|For schools and colleges. Fee: \&#8377;2100 per delegate. To be|' index.html
+          sed -i 's|college delegations</p>|college delegations<br>Registration fee: \&#8377;2100 per delegate</p>|' delegation/index.html
+          grep -q "2100 per delegate" index.html
+          grep -q "2100 per delegate" delegation/index.html
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Add delegation fee"
+          git push
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
