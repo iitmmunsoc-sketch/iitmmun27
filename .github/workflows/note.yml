@@ -1,0 +1,22 @@
+name: Remove sign-in note
+on:
+  push:
+    paths: [".github/workflows/note.yml"]
+permissions:
+  contents: write
+  pages: write
+jobs:
+  note:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sed -i 's|<br>Google sign-in needed for payment upload||' index.html
+          if grep -q "sign-in" index.html; then exit 1; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Remove sign-in note"
+          git push
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
